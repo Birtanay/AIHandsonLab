@@ -1,0 +1,17 @@
+# Local-only material: never commit keys or kubeconfigs
+.local/
+*.key
+*.pem
+kubeconfig*
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

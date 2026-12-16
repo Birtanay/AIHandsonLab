@@ -1,0 +1,29 @@
+# https://llm.localtest.me:8443  ->  Traefik  ->  litellm:4000
+# *.localtest.me is a public DNS name that always resolves to 127.0.0.1, so no
+# hosts-file edit is needed. cert-manager sees the annotation and creates the
+# Certificate + Secret "litellm-tls" automatically.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: litellm
+  namespace: ai-gateway
+  annotations:
+    cert-manager.io/cluster-issuer: lab-ca
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - llm.localtest.me
+      secretName: litellm-tls
+  rules:
+    - host: llm.localtest.me
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: litellm
+                port:
+                  number: 4000

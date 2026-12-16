@@ -1,0 +1,29 @@
+# The agent's identity. It can read pods and nothing else: the tool is only as
+# powerful as the ServiceAccount behind it, whatever the model decides to try.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: agent
+  namespace: ai-apps
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: ai-lab-pod-reader
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: ai-lab-agent-pod-reader
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: ai-lab-pod-reader
+subjects:
+  - kind: ServiceAccount
+    name: agent
+    namespace: ai-apps

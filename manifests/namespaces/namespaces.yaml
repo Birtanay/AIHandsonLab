@@ -1,0 +1,19 @@
+# Kubernetes adds the label kubernetes.io/metadata.name=<name> to every namespace
+# automatically; the NetworkPolicies select on that label.
+#
+# There is no ai-models namespace: the model server (LM Studio) runs on the Mac
+# itself, outside the cluster, the same way a managed endpoint (Bedrock, Azure
+# OpenAI) sits outside your cluster in production.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ai-gateway
+  labels:
+    lab.ai/tier: gateway
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ai-apps
+  labels:
+    lab.ai/tier: apps

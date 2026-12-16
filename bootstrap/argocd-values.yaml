@@ -1,0 +1,33 @@
+# Slimmed-down Argo CD for a laptop. Installed once by hand (helm), everything
+# else is then deployed by Argo CD itself.
+dex:
+  enabled: false            # no SSO in the lab
+notifications:
+  enabled: false
+applicationSet:
+  enabled: false            # app-of-apps only needs plain Applications
+
+configs:
+  params:
+    # TLS is not terminated on the argocd-server pod; we reach it by port-forward
+    server.insecure: true
+  cm:
+    # Poll Git every 60s instead of the default 3 minutes (faster feedback in a lab)
+    timeout.reconciliation: 60s
+
+controller:
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+    limits: { cpu: "1", memory: 768Mi }
+server:
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { cpu: 500m, memory: 256Mi }
+repoServer:
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { cpu: "1", memory: 512Mi }
+redis:
+  resources:
+    requests: { cpu: 25m, memory: 64Mi }
+    limits: { cpu: 250m, memory: 128Mi }

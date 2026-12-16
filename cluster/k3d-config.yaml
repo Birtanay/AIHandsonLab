@@ -1,0 +1,25 @@
+# k3d cluster for the lab.
+# Why k3d rather than kind: k3s enforces NetworkPolicy out of the box and ships
+# Traefik (ingress) and local-path (storage), so there is less to install.
+apiVersion: k3d.io/v1alpha5
+kind: Simple
+metadata:
+  name: ai-lab
+servers: 1
+agents: 0
+ports:
+  # Traefik HTTP  -> http://localhost:8080
+  - port: 8080:80
+    nodeFilters:
+      - loadbalancer
+  # Traefik HTTPS -> https://llm.localtest.me:8443
+  - port: 8443:443
+    nodeFilters:
+      - loadbalancer
+options:
+  k3d:
+    wait: true
+    timeout: "180s"
+  kubeconfig:
+    updateDefaultKubeconfig: true
+    switchCurrentContext: true

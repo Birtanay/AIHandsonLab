@@ -1,0 +1,19 @@
+# Step 5.3 - TLS ingress for the gateway
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: gateway-ingress
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Birtanay/AIHandsonLab
+    targetRevision: main
+    path: manifests/gateway-ingress
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ai-gateway
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

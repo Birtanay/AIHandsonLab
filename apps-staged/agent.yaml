@@ -1,0 +1,19 @@
+# Step 7 - the agent
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: agent
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Birtanay/AIHandsonLab
+    targetRevision: main
+    path: manifests/agent
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ai-apps
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

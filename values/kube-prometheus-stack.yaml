@@ -1,0 +1,36 @@
+# Trimmed for a laptop: no Alertmanager, short retention, and the control-plane
+# scrapers that do not exist as separate pods in k3s are switched off.
+alertmanager:
+  enabled: false
+
+kubeEtcd:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false
+
+prometheus:
+  prometheusSpec:
+    retention: 2d
+    # Pick up ServiceMonitors from every namespace, not only this Helm release
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    resources:
+      requests: { cpu: 100m, memory: 400Mi }
+      limits: { cpu: "1", memory: 1Gi }
+
+grafana:
+  # The admin password is the chart's default, stored in the Secret
+  # "monitoring-grafana" (RUNBOOK step 6 shows how to read it). Fine for a
+  # port-forward-only lab; in production use grafana.admin.existingSecret.
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { cpu: 500m, memory: 384Mi }
+
+prometheusOperator:
+  resources:
+    requests: { cpu: 50m, memory: 96Mi }
+    limits: { cpu: 500m, memory: 256Mi }

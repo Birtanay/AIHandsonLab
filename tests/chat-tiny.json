@@ -1,0 +1,7 @@
+{
+  "model": "local-tiny",
+  "messages": [
+    { "role": "user", "content": "Say hello in five words." }
+  ],
+  "max_tokens": 30
+}

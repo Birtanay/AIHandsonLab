@@ -1,0 +1,52 @@
+# The pod idles; you ask questions with kubectl exec (RUNBOOK step 7.4).
+# The image is built locally and imported into k3d, so it is never pulled.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent
+  namespace: ai-apps
+  labels:
+    app: agent
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: agent
+  template:
+    metadata:
+      labels:
+        app: agent
+    spec:
+      serviceAccountName: agent
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: agent
+          image: ai-lab-agent:0.1.0
+          imagePullPolicy: IfNotPresent
+          command: ["sleep", "infinity"]
+          env:
+            - name: LITELLM_BASE_URL
+              value: http://litellm.ai-gateway.svc.cluster.local:4000/v1
+            - name: LITELLM_MODEL
+              value: local-small
+            - name: LITELLM_API_KEY
+              valueFrom:
+                secretKeyRef: { name: agent-litellm-key, key: api-key }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 384Mi }
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}

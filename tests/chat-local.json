@@ -1,0 +1,7 @@
+{
+  "model": "local-small",
+  "messages": [
+    { "role": "user", "content": "In one sentence, what is a Kubernetes pod?" }
+  ],
+  "max_tokens": 80
+}

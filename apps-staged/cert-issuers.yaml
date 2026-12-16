@@ -1,0 +1,23 @@
+# Step 5.3 - self-signed CA + ClusterIssuers
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cert-issuers
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Birtanay/AIHandsonLab
+    targetRevision: main
+    path: manifests/cert-issuers
+  destination:
+    server: https://kubernetes.default.svc
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - SkipDryRunOnMissingResource=true    # CRDs arrive with the cert-manager app
+    retry:
+      limit: 8
+      backoff: { duration: 15s, factor: 2, maxDuration: 3m }

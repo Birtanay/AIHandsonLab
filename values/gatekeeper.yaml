@@ -1,0 +1,10 @@
+replicas: 1               # chart default is 3; one is plenty on a laptop
+auditInterval: 60         # seconds between audit runs (violations show up faster)
+controllerManager:
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { cpu: 500m, memory: 384Mi }
+audit:
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { cpu: 500m, memory: 384Mi }

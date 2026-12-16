@@ -1,0 +1,8 @@
+{
+  "model": "local-small",
+  "stream": true,
+  "messages": [
+    { "role": "user", "content": "Explain what an LLM gateway does in three sentences." }
+  ],
+  "max_tokens": 150
+}

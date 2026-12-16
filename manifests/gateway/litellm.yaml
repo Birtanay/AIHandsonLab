@@ -1,0 +1,87 @@
+# LiteLLM proxy. Deployed as plain manifests rather than the upstream Helm chart:
+# the project currently ships two charts with different value schemas, and plain
+# YAML keeps the probes, limits and secret wiring visible for the lab.
+apiVersion: v1
+kind: Service
+metadata:
+  name: litellm
+  namespace: ai-gateway
+  labels:
+    app: litellm
+spec:
+  selector:
+    app: litellm
+  ports:
+    - name: http
+      port: 4000
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: litellm
+  namespace: ai-gateway
+  labels:
+    app: litellm
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: litellm
+  template:
+    metadata:
+      labels:
+        app: litellm
+    spec:
+      containers:
+        - name: litellm
+          # Pinned tag (Gatekeeper will later reject :latest). Bump deliberately.
+          image: ghcr.io/berriai/litellm:v1.90.2
+          args: ["--config", "/app/config.yaml", "--port", "4000"]
+          ports:
+            - name: http
+              containerPort: 4000
+          env:
+            - name: LITELLM_MASTER_KEY
+              valueFrom:
+                secretKeyRef: { name: litellm-masterkey, key: masterkey }
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef: { name: litellm-db, key: username }
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: litellm-db, key: password }
+            # $(VAR) is expanded by Kubernetes from the variables defined above
+            - name: DATABASE_URL
+              value: postgresql://$(DB_USER):$(DB_PASSWORD)@postgres.ai-gateway.svc.cluster.local:5432/litellm
+          envFrom:
+            # Optional provider keys (ANTHROPIC_API_KEY ...). Pod starts without it.
+            - secretRef:
+                name: litellm-env
+                optional: true
+          # First start runs the database migrations, which can take a minute or two
+          startupProbe:
+            httpGet: { path: /health/liveliness, port: http }
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: { path: /health/readiness, port: http }
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet: { path: /health/liveliness, port: http }
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 4
+          resources:
+            requests: { cpu: 100m, memory: 512Mi }
+            limits: { cpu: "1", memory: 1536Mi }
+          volumeMounts:
+            - name: config
+              mountPath: /app/config.yaml
+              subPath: config.yaml
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: litellm-config

@@ -1,0 +1,32 @@
+# Scoped to the ai-* namespaces so system components are not affected.
+#
+# enforcementAction starts as "dryrun": violations are reported but nothing is
+# blocked. Once the audit is clean, change both to "deny" and commit
+# (RUNBOOK step 5.4) - that is how you would roll a policy out in production.
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: K8sRequiredLimits
+metadata:
+  name: ai-pods-must-have-limits
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  enforcementAction: dryrun
+  match:
+    kinds:
+      - apiGroups: [""]
+        kinds: ["Pod"]
+    namespaces: ["ai-gateway", "ai-apps"]
+---
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: K8sDisallowLatestTag
+metadata:
+  name: ai-pods-no-latest-tag
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  enforcementAction: dryrun
+  match:
+    kinds:
+      - apiGroups: [""]
+        kinds: ["Pod"]
+    namespaces: ["ai-gateway", "ai-apps"]

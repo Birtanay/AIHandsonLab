@@ -1,0 +1,24 @@
+# Step 5.4 - ConstraintTemplates (wave 0) and Constraints (wave 1)
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: gatekeeper-policies
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Birtanay/AIHandsonLab
+    targetRevision: main
+    path: manifests/gatekeeper-policies
+  destination:
+    server: https://kubernetes.default.svc
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      # A Constraint's CRD only exists once Gatekeeper has processed its template
+      - SkipDryRunOnMissingResource=true
+    retry:
+      limit: 8
+      backoff: { duration: 15s, factor: 2, maxDuration: 3m }

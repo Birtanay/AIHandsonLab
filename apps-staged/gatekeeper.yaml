@@ -1,0 +1,29 @@
+# Step 5.4 - OPA Gatekeeper
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: gatekeeper
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://open-policy-agent.github.io/gatekeeper/charts
+      chart: gatekeeper
+      targetRevision: "3.*"
+      helm:
+        releaseName: gatekeeper
+        valueFiles:
+          - $values/values/gatekeeper.yaml
+    - repoURL: https://github.com/Birtanay/AIHandsonLab
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: gatekeeper-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

@@ -1,0 +1,35 @@
+# Step 6 - Prometheus + Grafana
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: monitoring
+  namespace: argocd
+  # With this finalizer, removing the Application (moving this file back to
+  # apps-staged/) also removes Prometheus and Grafana - handy for freeing RAM.
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  sources:
+    - repoURL: https://prometheus-community.github.io/helm-charts
+      chart: kube-prometheus-stack
+      # This chart bumps its major version often; "*" = newest stable.
+      # Pin it after the first sync (RUNBOOK "Pin your versions").
+      targetRevision: "*"
+      helm:
+        releaseName: monitoring
+        valueFiles:
+          - $values/values/kube-prometheus-stack.yaml
+    - repoURL: https://github.com/Birtanay/AIHandsonLab
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true      # the CRDs are too large for client-side apply

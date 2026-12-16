@@ -1,0 +1,8 @@
+{
+  "model": "local-small",
+  "messages": [
+    { "role": "user", "content": "Which model are you? Answer in one short sentence." }
+  ],
+  "max_tokens": 40,
+  "mock_testing_fallbacks": true
+}
