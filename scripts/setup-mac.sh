@@ -2,7 +2,7 @@
 # One-time setup for the lab on macOS (Apple Silicon). Safe to re-run.
 #
 # Installs with Homebrew: Docker Desktop, LM Studio, k3d, kubectl, helm,
-# kubeseal, jq. Then checks that everything answers.
+# kubeseal, jq, GitHub CLI (gh). Then checks that everything answers.
 #
 #   ./scripts/setup-mac.sh
 set -euo pipefail
@@ -28,7 +28,7 @@ fi
 ok "$(brew --version | head -1)"
 
 say "Command-line tools"
-for formula in k3d kubernetes-cli helm kubeseal jq git; do
+for formula in k3d kubernetes-cli helm kubeseal jq git gh; do
   if brew list --formula "$formula" >/dev/null 2>&1; then
     ok "$formula (already installed)"
   else
@@ -67,6 +67,13 @@ elif [ -x "$HOME/.lmstudio/bin/lms" ]; then
   warn "lms was just added to your PATH. Open a new terminal before step 3."
 else
   warn "Open the LM Studio app once (it installs lms), then open a new terminal."
+fi
+
+say "GitHub sign-in (needed for git push)"
+if gh auth status >/dev/null 2>&1; then
+  ok "gh is signed in to GitHub"
+else
+  warn "Not signed in yet. Run: gh auth login   (see RUNBOOK step 0.3 b)"
 fi
 
 say "Versions"

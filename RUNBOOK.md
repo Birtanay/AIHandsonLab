@@ -70,7 +70,7 @@ chmod +x scripts/*.sh
 ```
 
 It installs with Homebrew: Docker Desktop, LM Studio, `k3d`, `kubectl`, `helm`,
-`kubeseal`, `jq`. If Homebrew is missing it prints the install command and stops.
+`kubeseal`, `jq`, and the GitHub CLI `gh`. If Homebrew is missing it prints the install command and stops.
 Re-run it until every line says `ok`: you will need to open **Docker Desktop**
 and **LM Studio** once each in between (both ask for permissions on first launch).
 
@@ -87,8 +87,24 @@ the rest of the unified memory for the model.
 
 ### 0.3 GitHub repo and first commit
 
-Create an empty **public** repo called `AIHandsonLab` on GitHub (no README, no
-licence). Public means Argo CD can read it without credentials.
+**a) Create the repo.** On github.com create an empty **public** repo called
+`AIHandsonLab` (no README, no licence). Public means Argo CD can read it without
+credentials. Pushing still needs you to sign in, public or not.
+
+**b) Sign Git in to GitHub, once.** GitHub does not accept your account password
+for `git push`. The GitHub CLI (installed by `setup-mac.sh`) signs you in through
+the browser and stores the credential for Git:
+
+```bash
+gh auth login
+#   Where do you use GitHub?            GitHub.com
+#   Preferred protocol for Git?         HTTPS
+#   Authenticate Git with credentials?  Yes
+#   How would you like to authenticate? Login with a web browser
+gh auth status      # should say "Logged in to github.com" and "Git operations protocol: https"
+```
+
+**c) Point the lab at your repo, commit and push.**
 
 ```bash
 git config user.name  "Your Name"
@@ -102,7 +118,11 @@ git remote add origin https://github.com/<your-user>/AIHandsonLab.git
 git push -u origin main
 ```
 
-**Check:** `grep -r YOUR_GITHUB_USER bootstrap apps apps-staged` prints nothing.
+If you already committed and added the remote before signing in, just run
+`gh auth login`, then `git push -u origin main` again.
+
+**Check:** the files show on GitHub, and
+`grep -r YOUR_GITHUB_USER bootstrap apps apps-staged` prints nothing.
 
 ---
 
@@ -792,6 +812,7 @@ delete `manifests/secrets/` and redo 4.2 and 5.2.
 | Symptom | Likely cause and fix |
 |---|---|
 | `zsh: permission denied: ./scripts/...` | `chmod +x scripts/*.sh` |
+| `git push`: "Password authentication is not supported" | Git is not signed in to GitHub. Run `gh auth login` (step 0.3 b), then push again. |
 | `lms: command not found` | Open LM Studio once, then a new terminal. Or run `~/.lmstudio/bin/lms bootstrap`. |
 | App stuck `OutOfSync` / `Unknown` | `kubectl -n argocd describe application <name>` and read the conditions. Most often the repo URL is still the placeholder, or the change was committed but not pushed. |
 | `chart not found` / `no matching version` | The chart repo or version range moved. Check with `helm repo add x <repoURL>; helm search repo x/<chart> --versions`, then fix `repoURL` / `targetRevision` in `apps/<name>.yaml`. |
