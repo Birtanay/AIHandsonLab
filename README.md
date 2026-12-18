@@ -55,6 +55,29 @@ tests/          Request bodies for the gateway tests
 cluster/        k3d cluster definition
 ```
 
+## Results so far
+
+Measured on 18 December 2026 with `qwen/qwen3-4b-2507` in LM Studio. These are
+single runs on a laptop, so treat them as indicative.
+
+| Measurement | Result |
+|---|---|
+| Size of the weights | 2.28 GB (2.12 GiB) |
+| Time to load the model | 3.6 to 5.1 s |
+| Output speed on the Apple GPU | about 60 tokens/s (includes the wait for the first token) |
+| Longest prompt tested | 20,012 tokens, with a 32,768-token context |
+
+Findings:
+
+- **Reported size is weights only.** `lms ps` shows 2.28 GB at both 4,096 and
+  32,768 tokens of context; it does not include the KV cache.
+- **The KV cache can outgrow the model.** Estimated, not measured: about 0.6 GB
+  for a full 4,096-token context and about 4.8 GB for 32,768 tokens.
+- **LM Studio's `--estimate-only` did not help here.** It gave 2.97 GiB for both
+  context lengths, marked as low confidence.
+- **No CPU figure yet.** `--gpu off` gave the same speed as `--gpu max`, so it
+  appears to have had no effect on this build of the model.
+
 ## Lab to production mapping
 
 | Lab | AWS | Azure | GCP |

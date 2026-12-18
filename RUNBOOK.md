@@ -151,7 +151,7 @@ kubectl get nodes
 kubectl get pods -A        # wait until coredns, traefik, local-path-provisioner are Running
 ```
 
-The config maps `localhost:8080` and `localhost:8443` to the Traefik ingress.
+The config maps `localhost:7080` and `localhost:7443` to the Traefik ingress.
 
 ### 2.2 Install Argo CD (the only manual Helm install)
 
@@ -532,14 +532,14 @@ kubectl -n ai-gateway get certificate,ingress
 ```
 
 ```bash
-curl -k https://llm.localtest.me:8443/health/liveliness
-LITELLM_URL=https://llm.localtest.me:8443 ./scripts/call.sh "$TEAM_A_KEY" tests/chat-local.json
+curl -k https://llm.localtest.me:7443/health/liveliness
+LITELLM_URL=https://llm.localtest.me:7443 ./scripts/call.sh "$TEAM_A_KEY" tests/chat-local.json
 ```
 
 `-k` skips verification because the Mac does not trust the lab CA. See who issued the certificate:
 
 ```bash
-curl -kv https://llm.localtest.me:8443/health/liveliness 2>&1 | grep -E "issuer|subject"
+curl -kv https://llm.localtest.me:7443/health/liveliness 2>&1 | grep -E "issuer|subject"
 ```
 
 If `llm.localtest.me` does not resolve (some networks block it), add

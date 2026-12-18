@@ -1,4 +1,4 @@
-# https://llm.localtest.me:8443  ->  Traefik  ->  litellm:4000
+# https://llm.localtest.me:7443  ->  Traefik  ->  litellm:4000
 # *.localtest.me is a public DNS name that always resolves to 127.0.0.1, so no
 # hosts-file edit is needed. cert-manager sees the annotation and creates the
 # Certificate + Secret "litellm-tls" automatically.
