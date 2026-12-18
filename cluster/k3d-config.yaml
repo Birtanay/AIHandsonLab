@@ -8,12 +8,12 @@ metadata:
 servers: 1
 agents: 0
 ports:
-  # Traefik HTTP  -> http://localhost:8080
-  - port: 8080:80
+  # Traefik HTTP  -> http://localhost:7080
+  - port: 7080:80
     nodeFilters:
       - loadbalancer
-  # Traefik HTTPS -> https://llm.localtest.me:8443
-  - port: 8443:443
+  # Traefik HTTPS -> https://llm.localtest.me:7443
+  - port: 7443:443
     nodeFilters:
       - loadbalancer
 options:
